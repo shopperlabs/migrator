@@ -1,5 +1,19 @@
 # Shopper Migrator
 
+![A store import in progress: products, variants and options, categories and tags imported](art/cover.webp)
+
+<div align="center">
+
+[![Tests](https://github.com/shopperlabs/migrator/actions/workflows/tests.yml/badge.svg)](https://github.com/shopperlabs/migrator/actions/workflows/tests.yml)
+![PHP Version](https://img.shields.io/badge/php-%5E8.3-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/laravel-12.x%20%7C%2013.x-FF2D20?logo=laravel&logoColor=white)
+![Shopper](https://img.shields.io/badge/shopper-3.x-6366F1)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/shopper/migrator)](https://packagist.org/packages/shopper/migrator)
+[![Total Downloads](https://img.shields.io/packagist/dt/shopper/migrator)](https://packagist.org/packages/shopper/migrator)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+</div>
+
 Migrate your store from other e-commerce platforms to Shopper. The first supported source is WooCommerce, through its REST API: products, variations, options, categories, tags, images, prices and stock are imported into Shopper using the product import pipeline.
 
 ## Installation
