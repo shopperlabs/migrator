@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Shopper\Core\Enum\DiscountRequirement;
 use Shopper\Core\Enum\DiscountType;
+use Shopper\Core\Models\Currency;
 use Shopper\Core\Models\Discount;
+use Shopper\Core\Models\Setting;
 use Shopper\Migrator\Sources\WooCommerce\Writers\CouponWriter;
 
 describe(CouponWriter::class, function (): void {
@@ -34,6 +36,27 @@ describe(CouponWriter::class, function (): void {
 
         expect($expired->is_active)->toBeFalse();
     });
+
+    it('stores fixed amounts in the minor units of the store currency', function (string $code, int $value, string $minimum): void {
+        $currency = Currency::factory()->create(['code' => $code]);
+        Setting::factory()->create(['key' => 'default_currency_id', 'value' => $currency->id]);
+
+        (new CouponWriter)->write([[
+            'id' => 13,
+            'code' => 'FIXED',
+            'discount_type' => 'fixed_cart',
+            'amount' => '5.50',
+            'minimum_amount' => '50.00',
+        ]]);
+
+        $discount = Discount::query()->where('code', 'FIXED')->firstOrFail();
+
+        expect($discount->value)->toBe($value)
+            ->and($discount->min_required_value)->toBe($minimum);
+    })->with([
+        'zero-decimal XAF' => ['XAF', 6, '50'],
+        'three-decimal KWD' => ['KWD', 5500, '50000'],
+    ]);
 
     it('carries the usage count so a nearly-exhausted coupon is not reset to fresh', function (): void {
         (new CouponWriter)->write(wooFixture('wc-coupons'));

@@ -56,19 +56,20 @@ final class CouponWriter implements EntityWriter
         $startAt = $this->date($coupon['date_created_gmt'] ?? $coupon['date_created'] ?? null) ?? now();
 
         $minimumAmount = (float) ($coupon['minimum_amount'] ?? 0);
+        $decimals = currency_decimals(shopper_currency());
 
         Discount::query()->create([
             'code' => $code,
             'type' => $isPercentage ? DiscountType::Percentage : DiscountType::FixedAmount,
             'value' => $isPercentage
                 ? max(0, min(100, (int) round((float) $coupon['amount'])))
-                : max(0, (int) round(((float) $coupon['amount']) * 100)),
+                : max(0, $this->minorUnits((float) $coupon['amount'], $decimals)),
             'apply_to' => DiscountApplyTo::Order->value,
             'eligibility' => DiscountEligibility::Everyone->value,
             'min_required' => $minimumAmount > 0
                 ? DiscountRequirement::Price->value
                 : DiscountRequirement::None->value,
-            'min_required_value' => $minimumAmount > 0 ? (string) (int) round($minimumAmount * 100) : null,
+            'min_required_value' => $minimumAmount > 0 ? (string) $this->minorUnits($minimumAmount, $decimals) : null,
             'usage_limit' => $coupon['usage_limit'] ?? null,
             'usage_limit_per_user' => (int) ($coupon['usage_limit_per_user'] ?? 0) > 0,
             'total_use' => max(0, (int) ($coupon['usage_count'] ?? 0)),
@@ -123,6 +124,11 @@ final class CouponWriter implements EntityWriter
         }
 
         return $dropped;
+    }
+
+    private function minorUnits(float $amount, int $decimals): int
+    {
+        return (int) round(round($amount, $decimals) * 10 ** $decimals);
     }
 
     private function date(mixed $value): ?Carbon

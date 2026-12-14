@@ -17,7 +17,7 @@
   ],
   "require": {
     "php": "^8.3",
-    "shopper/framework": "^3.0.0-rc.4",
+    "shopper/framework": "^3.0.0-rc.11",
     "spatie/laravel-package-tools": "^1.15"
   },
   "require-dev": {
