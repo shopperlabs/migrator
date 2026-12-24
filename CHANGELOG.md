@@ -2,11 +2,35 @@
 
 All notable changes to `shopper/migrator` will be documented in this file.
 
+## v1.0.1 - 2026-12-24
+
+> Built for Shopper 3.0 (RC), PHP 8.3+, Laravel 12.x / 13.x.
+>
+### Fixed
+
+- Coupons with a fixed amount are imported in the minor unit of the store currency. Their amount and minimum spend were multiplied by 100 whatever the currency, so a 5.50 coupon became 550 in an XAF store (expected 6) and in a KWD store (expected 5500). Stores in a two-decimal currency were not affected.
+
+### Changed
+
+- `shopper/framework` is now required at `^3.0.0-rc.15` (was `^3.0.0-rc.4`). The coupon fix needs rc.11, and rc.15 is the release the add-on is tested against.
+- `laravel/pint` is now required at `^1.32.2` (was `^1.29`). The previous constraint allowed Pint versions covered by GHSA-x3fj-vxgr-g763 (arbitrary file write outside the project). Pint is a development dependency of the add-on: it is not installed in your application.
+
+### Upgrading
+
+```bash
+composer update "shopper/*"
+```
+This release requires Shopper 3.0.0-rc.15, so every `shopper/*` package moves together. Leave out `-W`: Filament still requires OpenSpout 4.x, every version of which is covered by GHSA-84qc-g7hh-cwgg, and Composer 2.9 or later refuses them once `-W` lets it update `openspout/openspout`. Without `-W` the locked OpenSpout stays. The advisory covers the OpenSpout readers; Filament only uses its XLSX writer.
+
+If the add-on stays on its previous version, `composer why-not shopper/migrator 1.0.1` names the locked package that holds it back: add that package to the update command.
+
+Coupons already imported by 1.0.0 keep their amounts, because a new import skips the codes that exist. Correct their value and minimum spend in the admin, or delete them before you import coupons again.
+
 ## v1.0.0 - 2026-10-23
 
-> [!IMPORTANT]
-First release of Migrator, a free add-on for Shopper 3. Move a WooCommerce store to Shopper from the admin: the catalog, customers and coupons are read through the WooCommerce REST API and written into Shopper by queued jobs.
-
+> \[!IMPORTANT\]
+> First release of Migrator, a free add-on for Shopper 3. Move a WooCommerce store to Shopper from the admin: the catalog, customers and coupons are read through the WooCommerce REST API and written into Shopper by queued jobs.
+>
 ### Installation
 
 Shopper 3 is still a release candidate, so your application needs:
